@@ -1,13 +1,13 @@
 #' Getting examples files path attached to a STICS version for a given file type
 #'
 #' @param file_type A file type string among files types or a vector of
-#' ("csv", "obs", "sti", "txt", "xml")
+#' ("csv", "obs", "sti", "txt", "xml", "sd")
 #' @param stics_version Name of the STICS version. Optional, by default
 #' the latest version returned by `get_stics_versions_compat()` is used.
 #' @param overwrite TRUE for overwriting directory; FALSE otherwise
 #'
 #' @return A directory path for examples files for given file type and STICS
-#' version or a vector of (for unknown file types "" is returned as path)
+#' version or a vector of (for unknown file types empty string is returned as path)
 #'
 #' @export
 #'
@@ -41,8 +41,15 @@ get_examples_path <- function(
     stop("Unknown file_type: ", file_type[!files_type_idx])
   }
 
+  # Specific treatment for "sd" files (common dirs with obs files)
+  # detect "sd" in file_type and replace it with "obs"
+  sd_idx <- file_type %in% "sd"
+  if (any(sd_idx)) {
+    file_type[sd_idx] <- "obs"
+  }
+
   # Validating the version string
-  stics_version <- check_version_compat(stics_version)
+  stics_version <- check_version(stics_version)
 
   # Checking if files available for the given version
   ver_data <- get_versions_info(stics_version = stics_version)
@@ -72,12 +79,13 @@ get_examples_path <- function(
 
   # Getting and storing path for each kind of file
   examples_path <- vector(mode = "character", length = length(files_str))
-  for (i in seq_along(files_str)) {
-    base_path <- unzip_examples(files_str[i], overwrite = overwrite)
-    if (base_path == "") {
-      examples_path[i] <- ""
-    } else {
-      examples_path[i] <- normalizePath(
+  unique_str <- unique(files_str)
+  for (i in seq_along(unique_str)) {
+    # if multiple occurrence in files_str
+    str_idx <- files_str %in% unique_str[i]
+    base_path <- unzip_examples(unique_str[i], overwrite = overwrite)
+    if (base_path != "") {
+      examples_path[str_idx] <- normalizePath(
         file.path(base_path, version_dirs[i]),
         winslash = "/",
         mustWork = FALSE
@@ -100,31 +108,11 @@ get_examples_path <- function(
   return(invisible(examples_path))
 }
 
-# TODO: evaluate if useful ?
-list_examples_files <- function(
-  file_type,
-  stics_version = "latest",
-  full_names = TRUE
-) {
-  examples_path <- get_examples_path(
-    file_type = file_type,
-    stics_version = stics_version
-  )
-
-  files_list <- list.files(
-    pattern = "\\.[a-zA-Z]+$",
-    path = examples_path,
-    full.names = full_names
-  )
-
-  return(files_list)
-}
-
-
 get_examples_types <- function() {
-  file_types <- c(
+  c(
     "csv",
     "obs",
+    "sd",
     "sti",
     "txt",
     "xml",
@@ -133,7 +121,6 @@ get_examples_types <- function() {
     "xml_param",
     "xsl"
   )
-  file_types
 }
 
 
@@ -180,11 +167,11 @@ unzip_examples <- function(files_type, version_dir, overwrite = FALSE) {
 }
 
 
-#' Copy mod, obs, lai, and weather data files
+#' Copy mod, obs, sd, lai, and weather data files
 #' @param workspace JavaSTICS xml workspace path
-#' @param file_type file type to copy among "mod", "obs", "clim"
+#' @param out_dir   Output directory path
+#' @param file_type file type to copy among "mod", "obs", "meteo", "sd"
 #' @param javastics JavsSTICS folder path (Optional)
-#' @param out_dir   Output directry path
 #' @param verbose   logical, TRUE for displaying a copy message
 #' FALSE otherwise (default)
 #' @param overwrite Logical TRUE for overwriting files,
@@ -197,26 +184,32 @@ unzip_examples <- function(files_type, version_dir, overwrite = FALSE) {
 #'
 workspace_files_copy <- function(
   workspace,
+  out_dir,
   file_type = NULL,
   javastics = NULL,
-  out_dir,
   overwrite = FALSE,
   verbose = FALSE
 ) {
+  # creating the output folder if it does not exist
+  if (!dir.exists(out_dir)) dir.create(out_dir)
+
   # files types vector and associated regex
-  file_types <- c("mod", "obs", "lai", "meteo")
-  file_patt <- c("*.mod", "*.obs", "*.lai", "\\.[0-9]{4}$")
+  file_types <- c("mod", "obs", "lai", "meteo", "sd")
+  file_patt <- c("*.mod", "*.obs", "*.lai", "\\.[0-9]{4}$", "*.sd")
   file_desc <- c(
     "output definition (*.mod)",
     "observation (*.obs)",
     "LAI dynamics (*.lai)",
-    "weather data (*.YYYY)"
+    "weather data (*.YYYY)",
+    "observation standard deviation (*.sd)"
   )
 
   # if file_type is not given, all files type are processed
-  if (is.null(file_type)) file_type <- file_types
+  if (is.null(file_type)) {
+    file_type <- file_types
+  }
 
-  # recurive call for a vector
+  # recursive call for a vector
   if (length(file_type) > 1) {
     stat_list <- vector(mode = "list", length(file_type))
     for (i in seq_along(file_type)) {
@@ -229,7 +222,7 @@ workspace_files_copy <- function(
         verbose = verbose
       )
     }
-    invisible(stat_list)
+    return(invisible(stat_list))
   }
 
   # Just in case if the func is used outside of the workspace upgrade
@@ -240,7 +233,7 @@ workspace_files_copy <- function(
     return()
   }
 
-  # getting the file path list to copy
+  # Getting the files path list to copy
   patt <- file_patt[type_idx]
   files_list <- list.files(
     path = workspace,
@@ -248,46 +241,57 @@ workspace_files_copy <- function(
     pattern = patt
   )
 
-  # Just for the *.mod files, looking in javastics if not found in the workspace
-  # TODO: combine both if partial match
-  if (length(files_list) == 0) {
-    if (file_type == "mod") {
-      if (is.null(javastics)) {
-        warning(paste(
-          "No",
-          "mod",
-          "files in the source workspace",
-          "the Javastics path must be given",
-          "as input for copying files from it"
-        ))
-      }
-
-      files_list <- list.files(
+  if ("mod" %in% file_type) {
+    if (!is.null(javastics)) {
+      javastics_files <- list.files(
         path = file.path(
           javastics,
-          "example",
-          full.names = TRUE,
-          pattern = patt
-        )
+          "config"
+        ),
+        full.names = TRUE,
+        pattern = patt
       )
+    } else {
+      javastics_files <- character(0)
+    }
+
+    diff_files <- setdiff(
+      basename(javastics_files),
+      basename(files_list)
+    )
+
+    # completion of files list with javastics ones
+    if (length(diff_files) > 0) {
+      javastics_files <-
+        javastics_files[basename(javastics_files) %in% diff_files]
+
+      files_list <- c(files_list, javastics_files)
     }
   }
 
-  # nothing to do
+  # Not any file neither in javastics nor in the workspace directories
   if (length(files_list) == 0) {
-    warning(paste0("Not any '", file_desc[type_idx], "' file to copy!"))
+    warning(
+      paste0("Not any '", file_desc[type_idx], "' file to copy!"),
+      " Neither in ",
+      javastics,
+      " nor in ",
+      workspace
+    )
     return()
   }
 
-  # copy and treat of the copy return
+  # opy and treat of the copy return
+  dest_files <- file.path(out_dir, basename(files_list))
   stat <- file.copy(
     from = files_list,
-    to = out_dir,
+    to = dest_files,
     overwrite = overwrite
   )
 
   if (verbose) {
     message(paste("Copying", file_desc[type_idx], "files.\n"))
+    print(dest_files)
   }
 
   if (!all(stat)) {
@@ -301,4 +305,134 @@ workspace_files_copy <- function(
     )
   }
   invisible(stat)
+}
+
+#' Check if mandatory parameters have been set with a correct value
+#' (i.e. non empty value as defined in the `is_empty_value` function)
+#' @param par_names a vector of names
+#' @param xml_file an xml file template
+#'
+#' @returns A logical vector
+#' @keywords internal
+#' @noRd
+#'
+check_mandatory_parameters <- function(par_names, xml_file) {
+  # Checking if par_names are well set in the xml file
+  # extracting data from file
+  file_par_values <- get_param_xml(file = xml_file, param = par_names)
+  file_par_names <- names(file_par_values[[1]])
+  # Getting value type in the xml file
+  xml_param_types <- get_xml_param_type(
+    xml_file = xml_file,
+    param = file_par_names
+  )
+
+  if (is.null(xml_param_types)) {
+    return(invisible())
+  }
+
+  # Checking empty values for par_names condsidered as mandatory parameters
+  empty_xml_param_values <- is_empty_value(
+    file_par_values[[1]][file_par_names],
+    xml_param_types
+  )
+
+  empty_xml_param_values
+}
+
+
+#' Detecting if a vector of values contain empty values or not
+#' @description
+#' According to predefined empty value (STICS dependent)
+#' for 3 types "character", "numeric", "integer", the function
+#' evaluates if elements of `value` are matching predefined
+#' empty values or not
+#'
+#' @param value parameter value or a vector of
+#' @param expected_type expected parameter type or a vector of
+#'
+#' @returns a logical vector of empty values or not elements in `value`
+#' @keywords internal
+#' @noRd
+#'
+is_empty_value <- function(value, expected_type, par_names = NULL) {
+  expected_types <- c("character", "numeric", "integer")
+
+  if (length(value) != length(expected_type)) {
+    stop("Vectors dimension consistency error !")
+  }
+
+  if (!all(expected_type %in% expected_types)) stop("Type error !")
+
+  if (is.null(par_names)) par_names <- names(value)
+
+  if (length(value) > 1) {
+    return(mapply(
+      function(x, y, z) {
+        is_empty_value(value = x, expected_type = y, par_names = z)
+      },
+      value,
+      expected_type,
+      par_names
+    ))
+  }
+
+  if (is.list(value)) value <- unlist(value, use.names = TRUE)
+
+  if (class(value) != expected_type) {
+    stop(
+      "Type consistentcy error value, type or missing numeric value\n",
+      "for parameter: ",
+      par_names
+    )
+  }
+
+  if (is.character(value)) {
+    is_empty_value <- value %in% c("", "-999", "999", "0", as.character(NA))
+  }
+  if (is.numeric(value)) {
+    is_empty_value <- value %in% c(-999, 999, 0, as.numeric(NA))
+  }
+
+  is_empty_value
+}
+
+#' Getting parameters types as defined in a STICS xml file
+#'
+#' @description
+#' Basically each parameter type of a STICS xml file is set
+#' in a `format` attribute with 3 possible values integer, real and character
+#' The function is getting from the file the attributes corresponding
+#' to the vector of parameter names given as input. One of the `format`
+#' attribute value does not match a R type `real` which is replaced
+#' with `numeric`, and for simplification `integer`replaced with a
+#' `numeric` type
+#'
+#' @param xml_file a xml file path
+#' @param param a vector of parameters names
+#'
+#' @returns a vector of parameter types macthing R types
+#' @keywords internal
+#' @noRd
+get_xml_param_type <- function(xml_file, param) {
+  if (length(param) > 1) {
+    return(
+      lapply(param, function(x) get_xml_param_type(xml_file, x))
+    )
+  }
+  xpath <- paste0('//param[@nom="', param, '"]')
+  xml_type <- as.vector(get_attrs_values(
+    object = xmldocument(xml_file),
+    path = xpath,
+    attr_list = "format"
+  ))
+
+  # checking if the parameter exists
+  if (is.null(xml_type)) {
+    return()
+  }
+
+  # mutate xml parameter "real" type to R "numeric" type
+  if (xml_type == "real" | xml_type == "integer") xml_type <- "numeric"
+  xml_type
 }

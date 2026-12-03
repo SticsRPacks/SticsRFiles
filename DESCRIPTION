@@ -1,7 +1,7 @@
 Package: SticsRFiles
-Title: Read and Modify 'STICS' Input/Output Files
-Version: 1.6.0
-Date: 2025-06-03
+Title: Read and Modify STICS Input/Output Files
+Version: 1.7.3
+Date: 2026-10-12
 Authors@R: c(
     person("Patrice", "Lecharpentier", , "patrice.lecharpentier@inrae.fr", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-4044-4322")),
@@ -13,6 +13,7 @@ Authors@R: c(
            comment = c(ORCID = "0000-0002-9310-2377")),
     person("Timothee", "Flutre", , "timothee.flutre@inrae.fr", role = "aut",
            comment = c(ORCID = "0000-0003-4489-4782")),
+    person("Valentine", "Rahier", , "valentine.rahier@inrae.fr", role = "aut"),
     person("Thomas", "Robine", role = "ctb"),
     person("Amine", "Barkaoui", role = "ctb"),
     person("Patrick", "Chabrier", role = "ctb"),
@@ -23,10 +24,13 @@ Authors@R: c(
     person("Christine", "Le Bas", role = "rev"),
     person("Joel", "Leonard", role = "rev")
   )
-Description: Manipulating input and output files of the 'STICS' crop
-    model. Files are either 'JavaSTICS' XML files or text files used by
-    the model 'fortran' executable. Most basic functionalities are reading
-    or writing parameter names and values in both XML or text input files,
+Description: Manipulating input and output files of the 'STICS' crop model
+    (Beaudouin et al. (2022) <doi:10.35690/978-2-7592-3679-4>).  The
+    package is based on the model software, which is accessible, as well
+    as resources, on its web site <https://stics.inrae.fr/eng/>.  Files
+    are either 'JavaSTICS' XML files or text files used by the model
+    'fortran' executable. Most basic functionalities are reading or
+    writing parameter names and values in both XML or text input files,
     and getting data from output files.  Advanced functionalities include
     XML files generation from XML templates and/or spreadsheets, or text
     files generation from XML files by using 'xslt' transformation.
@@ -44,11 +48,14 @@ Imports:
     doParallel,
     dplyr (>= 1.0.0),
     foreach,
+    httr,
+    lifecycle,
     lubridate,
     methods,
     parallel,
     rlang,
     rstudioapi,
+    semver,
     tibble,
     tidyr,
     tidyselect,
@@ -69,10 +76,10 @@ Suggests:
 VignetteBuilder: 
     knitr
 ByteCompile: true
+Config/roxygen2/version: 8.1.0
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Collate: 
     'add_node_to_doc.R'
     'add_stics_nodes.R'
@@ -85,6 +92,7 @@ Collate:
     'check_java_workspace.R'
     'check_output_files.R'
     'check_param_names.R'
+    'check_upgrade_versions.R'
     'col_names_to_var.R'
     'compute_date_from_day.R'
     'compute_day_number.R'
@@ -132,6 +140,7 @@ Collate:
     'get_lai_forcing.R'
     'get_name_value_file_value.R'
     'get_obs.R'
+    'get_obs_sd.R'
     'get_option_choice_param_values.R'
     'get_options_choices.R'
     'get_options_names.R'
@@ -193,15 +202,9 @@ Collate:
     'static_help.R'
     'stics_environment.R'
     'stics_files_utils.R'
-    'upgrade_ini_xml.R'
-    'upgrade_param_gen_xml.R'
-    'upgrade_param_newform_xml.R'
-    'upgrade_plt_xml.R'
-    'upgrade_sols_xml.R'
-    'upgrade_sta_xml.R'
-    'upgrade_tec_xml.R'
-    'upgrade_usms_xml.R'
-    'upgrade_workspace_xml.R'
+    'upgrade_v10_v11.R'
+    'upgrade_v9_v10.R'
+    'upgrade_xml_files.R'
     'var_to_col_names.R'
     'xml_document.R'
     'xml_files_functions.R'

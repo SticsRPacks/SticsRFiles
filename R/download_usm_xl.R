@@ -38,11 +38,11 @@ download_usm_xl <- function(
   args <- list(...)
 
   xl_patt <- "^inputs\\_.*(example|USMs)\\.(xls|xlsx)$"
-  file_type <- "xl"
+  # file_type <- "xl"
 
   if ("type" %in% names(args) && args$type == "csv") {
     xl_patt <- "^inputs\\_.*(example|USMs)\\.csv$"
-    file_type <- "csv"
+    file_type <- ""
   }
 
   if (base::is.null(file)) {
@@ -50,6 +50,7 @@ download_usm_xl <- function(
   }
 
   xl_dir <- get_examples_path(
+    # file_type = file_type,
     file_type = "xl",
     stics_version = stics_version
   )
@@ -69,12 +70,12 @@ download_usm_xl <- function(
   dest_list <- file.path(out_dir, files_list)
   exist_files <- file.exists(dest_list)
   if (!overwrite && any(exist_files)) {
-    warning(paste(
+    warning(
       files_list[exist_files],
       "already exists in ",
       out_dir,
       "\nConsider to set overwrite = TRUE to overwrite (it | them )"
-    ))
+    )
     # filtering existing files, not copied if overwrite == FALSE
     files_list <- files_list[!exist_files]
   }
@@ -84,11 +85,11 @@ download_usm_xl <- function(
 
   if (any(success)) {
     if (verbose) {
-      message(paste(
+      message(
         files_list[success],
         " has been copied in directory ",
         out_dir
-      ))
+      )
     }
     dest_list <- dest_list[success]
   }

@@ -1,21 +1,24 @@
-# --------------------------------------------
-# CITATION file created with {cffr} R package
+# ------------------------------------------------
+# CITATION.cff file created with {cffr} R package
 # See also: https://docs.ropensci.org/cffr/
-# --------------------------------------------
+# ------------------------------------------------
  
 cff-version: 1.2.0
 message: 'To cite package "SticsRFiles" in publications use:'
 type: software
 license: LGPL-3.0-or-later
-title: 'SticsRFiles: Read and Modify ''STICS'' Input/Output Files'
-version: 1.6.0
+title: 'SticsRFiles: Read and Modify STICS Input/Output Files'
+version: 1.7.3
 doi: 10.32614/CRAN.package.SticsRFiles
-abstract: Manipulating input and output files of the 'STICS' crop model. Files are
-  either 'JavaSTICS' XML files or text files used by the model 'fortran' executable.
-  Most basic functionalities are reading or writing parameter names and values in
-  both XML or text input files, and getting data from output files. Advanced functionalities
-  include XML files generation from XML templates and/or spreadsheets, or text files
-  generation from XML files by using 'xslt' transformation.
+abstract: Manipulating input and output files of the 'STICS' crop model (Beaudouin
+  et al. (2022) <https://doi.org/10.35690/978-2-7592-3679-4>). The package is based
+  on the model software, which is accessible, as well as resources, on its web site
+  <https://stics.inrae.fr/eng/>. Files are either 'JavaSTICS' XML files or text files
+  used by the model 'fortran' executable. Most basic functionalities are reading or
+  writing parameter names and values in both XML or text input files, and getting
+  data from output files. Advanced functionalities include XML files generation from
+  XML templates and/or spreadsheets, or text files generation from XML files by using
+  'xslt' transformation.
 authors:
 - family-names: Lecharpentier
   given-names: Patrice
@@ -37,10 +40,13 @@ authors:
   given-names: Timothee
   email: timothee.flutre@inrae.fr
   orcid: https://orcid.org/0000-0003-4489-4782
+- family-names: Rahier
+  given-names: Valentine
+  email: valentine.rahier@inrae.fr
 repository: https://CRAN.R-project.org/package=SticsRFiles
 repository-code: https://github.com/SticsRPacks/SticsRFiles
 url: https://doi.org/10.5281/zenodo.4443206
-date-released: '2025-06-03'
+date-released: '2026-10-12'
 contact:
 - family-names: Lecharpentier
   given-names: Patrice
@@ -53,10 +59,13 @@ references:
   url: https://www.R-project.org/
   authors:
   - name: R Core Team
+    website: https://ror.org/02zz1nj61
   institution:
     name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
     address: Vienna, Austria
   year: '2026'
+  doi: 10.32614/R.manuals
   version: '>= 4.0.0'
 - type: software
   title: cli
@@ -184,6 +193,34 @@ references:
   year: '2026'
   doi: 10.32614/CRAN.package.foreach
 - type: software
+  title: httr
+  abstract: 'httr: Tools for Working with URLs and HTTP'
+  notes: Imports
+  url: https://httr.r-lib.org/
+  repository: https://CRAN.R-project.org/package=httr
+  authors:
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+  year: '2026'
+  doi: 10.32614/CRAN.package.httr
+- type: software
+  title: lifecycle
+  abstract: 'lifecycle: Manage the Life Cycle of your Package Functions'
+  notes: Imports
+  url: https://lifecycle.r-lib.org/
+  repository: https://CRAN.R-project.org/package=lifecycle
+  authors:
+  - family-names: Henry
+    given-names: Lionel
+    email: lionel@posit.co
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+    orcid: https://orcid.org/0000-0003-4757-117X
+  year: '2026'
+  doi: 10.32614/CRAN.package.lifecycle
+- type: software
   title: lubridate
   abstract: 'lubridate: Make Dealing with Dates a Little Easier'
   notes: Imports
@@ -205,20 +242,26 @@ references:
   notes: Imports
   authors:
   - name: R Core Team
+    website: https://ror.org/02zz1nj61
   institution:
     name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
     address: Vienna, Austria
   year: '2026'
+  doi: 10.32614/R.manuals
 - type: software
   title: parallel
   abstract: 'R: A Language and Environment for Statistical Computing'
   notes: Imports
   authors:
   - name: R Core Team
+    website: https://ror.org/02zz1nj61
   institution:
     name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
     address: Vienna, Austria
   year: '2026'
+  doi: 10.32614/R.manuals
 - type: software
   title: rlang
   abstract: 'rlang: Functions for Base Types and Core R and ''Tidyverse'' Features'
@@ -255,6 +298,20 @@ references:
     email: gary@posit.co
   year: '2026'
   doi: 10.32614/CRAN.package.rstudioapi
+- type: software
+  title: semver
+  abstract: 'semver: ''Semantic Versioning V2.0.0'' Parser'
+  notes: Imports
+  url: https://github.com/johndharrison/semver
+  repository: https://CRAN.R-project.org/package=semver
+  authors:
+  - family-names: Harrison
+    given-names: John
+    email: johndharrison0@gmail.com
+  - family-names: Živanović
+    given-names: Marko
+  year: '2026'
+  doi: 10.32614/CRAN.package.semver
 - type: software
   title: tibble
   abstract: 'tibble: Simple Data Frames'
@@ -309,25 +366,31 @@ references:
   notes: Imports
   authors:
   - name: R Core Team
+    website: https://ror.org/02zz1nj61
   institution:
     name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
     address: Vienna, Austria
   year: '2026'
+  doi: 10.32614/R.manuals
 - type: software
   title: utils
   abstract: 'R: A Language and Environment for Statistical Computing'
   notes: Imports
   authors:
   - name: R Core Team
+    website: https://ror.org/02zz1nj61
   institution:
     name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
     address: Vienna, Austria
   year: '2026'
+  doi: 10.32614/R.manuals
 - type: software
   title: XML
   abstract: 'XML: Tools for Parsing and Generating XML Within R and S-Plus'
   notes: Imports
-  url: https://www.omegahat.net/RSXML/
+  url: https://codeberg.org/aitap/XML
   repository: https://CRAN.R-project.org/package=XML
   authors:
   - family-names: Temple Lang

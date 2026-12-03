@@ -83,7 +83,7 @@ get_param_txt <- function(
   stics_version = "latest",
   ...
 ) {
-  stics_version <- check_version_compat(stics_version = stics_version)
+  stics_version <- check_version(stics_version = stics_version)
 
   ini <- get_ini_txt(
     workspace = workspace,
@@ -131,23 +131,11 @@ get_param_txt <- function(
   # NOT IN V10
   several_fert <- several_thin <- is_pasture <- NULL
   tmp_names <- names(tmp)
-  several_fert <- ifelse(
-    "option_engrais_multiple" %in%
-      tmp_names &&
-      tmp$option_engrais_multiple == 1,
-    TRUE,
-    FALSE
-  )
-  several_thin <- ifelse(
-    "option_thinning" %in% tmp_names && tmp$option_thinning == 1,
-    TRUE,
-    FALSE
-  )
-  is_pasture <- ifelse(
-    "option_pature" %in% tmp_names && tmp$option_pature == 1,
-    TRUE,
-    FALSE
-  )
+  several_fert <- "option_engrais_multiple" %in%
+    tmp_names &&
+    tmp$option_engrais_multiple == 1
+  several_thin <- ("option_thinning" %in% tmp_names) && tmp$option_thinning == 1
+  is_pasture <- "option_pature" %in% tmp_names && tmp$option_pature == 1
 
   tec <- plant <- stats::setNames(
     vector(mode = "list", length = ini$nbplantes),
@@ -203,7 +191,7 @@ get_param_txt <- function(
               variety[[i]],
               varieties[[i]]
             )
-            if (any(is.na(variety))) {
+            if (anyNA(variety)) {
               cli::cli_alert_danger(alert_msg)
               return()
             }
@@ -357,9 +345,9 @@ filter_param <- function(
 #' tmp <- get_tmp_txt(
 #'   workspace = get_examples_path(file_type = "txt")
 #' )
-#' several_fert <- ifelse(tmp$option_engrais_multiple == 1, TRUE, FALSE)
-#' several_thin <- ifelse(tmp$option_thinning == 1, TRUE, FALSE)
-#' is_pasture <- ifelse(tmp$option_pature == 1, TRUE, FALSE)
+#' several_fert <- tmp$option_engrais_multiple == 1
+#' several_thin <- tmp$option_thinning == 1
+#' is_pasture <- tmp$option_pature == 1
 #'
 #' # Then, get the technical parameters:
 #' get_tec_txt(
@@ -377,7 +365,7 @@ get_ini_txt <- function(
   stics_version,
   workspace = NULL
 ) {
-  stics_version <- check_version_compat(stics_version = stics_version)
+  stics_version <- check_version(stics_version = stics_version)
   filepath <- file
   if (!is.null(workspace)) {
     filepath <- file.path(workspace, file)
@@ -395,7 +383,7 @@ get_ini_txt <- function(
 
   stics_version_num <- get_version_num(stics_version = stics_version)
 
-  if (stics_version_num < 10) {
+  if (stics_version_num < get_version_num(10)) {
     if (length(params) > 48) {
       stop(
         "The used STICS version ",
@@ -415,16 +403,29 @@ get_ini_txt <- function(
       densinitial = params[[12]]
     )
 
-    ini$plant$plant2 <- list(
-      stade0 = params[[14]],
-      lai0 = params[[15]],
-      masec0 = params[[16]],
-      QNplante0 = params[[17]],
-      magrain0 = params[[18]],
-      zrac0 = params[[19]],
-      resperenne0 = params[[20]],
-      densinitial = params[[22]]
-    )
+    if (ini$nbplantes > 1) {
+      ini$plant$plant2 <- list(
+        stade0 = params[[14]],
+        lai0 = params[[15]],
+        masec0 = params[[16]],
+        QNplante0 = params[[17]],
+        magrain0 = params[[18]],
+        zrac0 = params[[19]],
+        resperenne0 = params[[20]],
+        densinitial = params[[22]]
+      )
+    } else {
+      ini$plant$plant2 <- list(
+        stade0 = "",
+        lai0 = "0",
+        masec0 = "0",
+        QNplante0 = "0",
+        magrain0 = "0",
+        zrac0 = "0",
+        resperenne0 = "0",
+        densinitial = "0"
+      )
+    }
 
     ini$hinit <- params[[24]]
     ini$NO3init <- params[[26]]
@@ -454,34 +455,59 @@ get_ini_txt <- function(
       densinitial = params[[18]]
     )
 
-    ini$plant$plant2 <- list(
-      stade0 = params[[20]],
-      lai0 = params[[21]],
-      magrain0 = params[[22]],
-      zrac0 = params[[23]],
-      code_acti_reserve = params[[25]],
-      maperenne0 = params[[26]],
-      QNperenne0 = params[[27]],
-      masecnp0 = params[[28]],
-      QNplantenp0 = params[[29]],
-      masec0 = params[[30]],
-      QNplante0 = params[[31]],
-      restemp0 = params[[32]],
-      densinitial = params[[34]]
-    )
+    if (ini$nbplantes > 1) {
+      ini$plant$plant2 <- list(
+        stade0 = params[[20]],
+        lai0 = params[[21]],
+        magrain0 = params[[22]],
+        zrac0 = params[[23]],
+        code_acti_reserve = params[[25]],
+        maperenne0 = params[[26]],
+        QNperenne0 = params[[27]],
+        masecnp0 = params[[28]],
+        QNplantenp0 = params[[29]],
+        masec0 = params[[30]],
+        QNplante0 = params[[31]],
+        restemp0 = params[[32]],
+        densinitial = params[[34]]
+      )
+    } else {
+      ini$plant$plant2 <- list(
+        stade0 = "",
+        lai0 = "0",
+        magrain0 = "0",
+        zrac0 = "0",
+        code_acti_reserve = "0",
+        maperenne0 = "0",
+        QNperenne0 = "0",
+        masecnp0 = "0",
+        QNplantenp0 = "0",
+        masec0 = "0",
+        QNplante0 = "0",
+        restemp0 = "0",
+        densinitial = "0"
+      )
+    }
 
     ini$Hinitf <- params[[36]]
     ini$NO3initf <- params[[38]]
     ini$NH4initf <- params[[40]]
-    ini$Sdepth0 <- params[[43]]
-    ini$Sdry0 <- params[[45]]
-    ini$Swet0 <- params[[47]]
-    ini$ps0 <- params[[49]]
+    if (any(grepl(":snow:", params, fixed = TRUE))) {
+      ini$Sdepth0 <- params[[43]]
+      ini$Sdry0 <- params[[45]]
+      ini$Swet0 <- params[[47]]
+      ini$ps0 <- params[[49]]
+    } else {
+      ini$Sdepth0 <- "0"
+      ini$Sdry0 <- "0"
+      ini$Swet0 <- "0"
+      ini$ps0 <- "0"
+    }
   }
 
   ini <- character_to_numeric_list(ini)
 
-  return(ini)
+  ini
 }
 
 #' @rdname get_param_txt
@@ -567,7 +593,7 @@ get_tec_txt <- function(
   # breaking it. I think for example to a "version argument" because
   # the tec file is not generic.
 
-  stics_version <- check_version_compat(stics_version = stics_version)
+  stics_version <- check_version(stics_version = stics_version)
 
   par_lines <- readLines(filepath)
   itk <- vector(mode = "list", length = 0)
@@ -577,7 +603,7 @@ get_tec_txt <- function(
 
   # Early return here for version >= 10.0
   # get_tec_txt_ is not fully generic for the moment!
-  if (get_version_num(stics_version = stics_version) >= 10) {
+  if (get_version_num(stics_version = stics_version) >= get_version_num(10)) {
     return(get_tec_txt_(params, values))
   }
 
@@ -814,7 +840,7 @@ val <- function(pval = list(index = 1, val = NA), values) {
   val_txt <- unlist(strsplit(trimws(values[pval$index - 1]), split = " "))
 
   out_val <- suppressWarnings(as.numeric(val_txt))
-  if (any(is.na(out_val))) {
+  if (anyNA(out_val)) {
     out_val <- val_txt
   }
 
@@ -896,7 +922,7 @@ get_soil_txt <- function(
   stics_version,
   workspace = NULL
 ) {
-  stics_version <- check_version_compat(stics_version = stics_version)
+  stics_version <- check_version(stics_version = stics_version)
 
   filepath <- file
   if (!is.null(workspace)) {
@@ -918,7 +944,7 @@ get_soil_txt <- function(
 
   soil$nbcouchessol_max <- "1000"
 
-  if (get_version_num(stics_version = stics_version) < 10) {
+  if (get_version_num(stics_version = stics_version) < get_version_num(10)) {
     par_vec <- c(
       "numsol",
       "typsol",
@@ -1099,21 +1125,19 @@ get_txt_generic <- function(file, names = TRUE, workspace = NULL) {
     stop(filepath, ": does not exist !")
   }
 
-  params <- readLines(filepath)
-
-  x <- as.list(params[!seq_along(params) %% 2])
-  if (names) {
-    names(x) <- gsub(":", "", params[!!seq_along(params) %% 2])
+  lines <- scan(filepath, what = character(), sep = "\n", quiet = TRUE)
+  if (length(lines) < 2) {
+    return(list())
   }
 
-  is_dupli <- duplicated(names(x))
-  dupli_names <- unique(names(x)[is_dupli])
+  values <- lines[seq(2, length(lines), by = 2)]
 
-  # Remove duplicated names if any, and put the values as a vector instead
-  for (i in dupli_names) {
-    index_dupli <- which(names(x) == i)
-    x[[index_dupli[1]]] <- unlist(x[index_dupli], use.names = FALSE)
-    x <- x[-index_dupli[-1]]
+  if (names) {
+    keys <- lines[seq(1, length(lines), by = 2)]
+    # Create named list and remove duplicates
+    x <- split(values, factor(keys, levels = unique(keys)))
+  } else {
+    x <- values
   }
 
   character_to_numeric_list(x)

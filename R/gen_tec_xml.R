@@ -2,12 +2,12 @@
 #'
 #' @param param_df A table (df, tibble) containing the values of the parameters
 #' to use (see details)
-#' @param file Path of a tec xml file to be used as a template. Optional,
+#' @param file_tmpl Path of a tec xml file to be used as a template. Optional,
 #' if not provided, the function will use a standard template depending
 #' on the STICS version.
 #' @param out_dir Path of the directory where to generate the file(s).
 #' @param stics_version Name of the STICS version. Optional, used if
-#' the `file` argument is not provided. In this case the function uses a
+#' the `file_tmpl` argument is not provided. In this case the function uses a
 #' standard template associated to the STICS version.
 #' @param na_values value to use as missing value in param_table
 #' (optional, default : NA)
@@ -53,7 +53,7 @@
 
 gen_tec_xml <- function(
   param_df,
-  file = NULL,
+  file_tmpl = NULL,
   out_dir,
   stics_version = "latest",
   na_values = NA
@@ -62,8 +62,8 @@ gen_tec_xml <- function(
 
   xml_doc_tmpl <- NULL
 
-  if (!base::is.null(file)) {
-    xml_doc_tmpl <- xmldocument(file)
+  if (!base::is.null(file_tmpl)) {
+    xml_doc_tmpl <- xmldocument(file_tmpl)
   }
 
   # detecting tec names column
@@ -119,7 +119,7 @@ gen_tec_xml <- function(
   tec_out_file <- file.path(out_dir, out_name)
 
   # checking dimensions
-  if (!length(xml_docs) == length(tec_out_file)) {
+  if (length(xml_docs) != length(tec_out_file)) {
     stop("Xml output files names must have the same length as table lines ! ")
   }
 
@@ -128,8 +128,25 @@ gen_tec_xml <- function(
 
   # saving files
   # TODO: vectorize the saveXmlDoc method of the xml_document class
+  # parameters to check
+  par_to_check <- c("iplt0", "profsem", "densitesem", "ressuite")
   for (f in seq_along(xml_docs)) {
     save_xml_doc(xml_docs[[f]], tec_out_file[[f]])
+
+    # check if mandatory parameters values have been set
+    empty_xml_param_values <- check_mandatory_parameters(
+      par_names = par_to_check,
+      xml_file = tec_out_file[[f]]
+    )
+
+    if (any(empty_xml_param_values)) {
+      stop(
+        "Value(s) for parameter(s) ",
+        sprintf("%s, ", par_to_check[empty_xml_param_values]),
+        "must be set within prescribed limits (check them using get_param_info function)\n",
+        "Fix values in the input data.frame."
+      )
+    }
 
     delete(xml_docs[[f]])
   }

@@ -9,7 +9,7 @@ get_plant_files(usms_file, usms = NULL)
 \arguments{
 \item{usms_file}{usms.xml file path}
 
-\item{usms}{usms names to get, if NULL all teh usms are taken into account}
+\item{usms}{usms names to get, if NULL all the usms are taken into account}
 }
 \value{
 A named list with usm names containing plant files names
@@ -21,7 +21,7 @@ Getting xml plant files by usm from an usms.xml file
 \dontrun{
 get_plant_files("path/to/usms.xml")
 
-get_plant_files("path/to/usms.xml", c("usm1", "usm2")
+get_plant_files("path/to/usms.xml", c("usm1", "usm2"))
 }
 
 }

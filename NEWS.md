@@ -1,3 +1,107 @@
+# SticsRFiles 1.7.3
+
+* FUNCTIONS
+  * refactoring and new function to get observations data standard deviation or
+  generate a file as for observation files (same format).
+  * deprecation of usms_list argument replaced with usm for get_obs function
+  
+* FIXES
+  * get_param_txt: plant list initialization
+  * set_param_txt: plants ids management according to files type, ini parameters 
+  management
+  
+* TESTS
+  * new tests for rewriting xml files functions
+  * new tests added for get_usms_files (files existence, usms and file types
+  selection)
+  
+
+# SticsRFiles 1.7.2
+* FIXES
+  * managing errors/warnings messages for data download preventing stopping 
+  if internet resources are not available
+  * managing mandatory parameters  checking (empty values) for 'xml' files and
+  activate it in 'gen_tec_xml'
+  * get example data path in case of multiple files types
+  
+* FUNCTIONS:
+  * New utils functions for checking mandatory parameters values (technical files)
+  * Added tests (download_data,...)
+  * Added cache use for XML files generation and transformation
+  * Code styling improvement
+  
+* DOCUMENTATION
+  * NAMESPACE and DESCRIPTION update (authors, imports, known words dictionary)
+  * Package vignette update for displaying warning when internet resources
+  are not available
+
+# SticsRFiles 1.7.1
+* FIXES
+  * managing cutting parameters according to 'codemodfauche'.
+  
+* DOCUMENTATION
+  * NAMESPACE and DESCRIPTION update
+  * gen_tec_doc help and comments
+  
+# SticsRFiles 1.7.0
+* FUNCTIONS
+  * Added new functions for upgrading STICS input files from version 10 to version 11
+  * Management of STICS versions using the 'semver' package (major, minor, patch components)
+  * Removed useless warnings in some functions
+  * Using now get_version_num function for comparing versions (using 'svlist' object from 'semver' package)
+  * new function get_dev_stages for extracting STICS development stages dates from a list
+  of data.frame of simulations outputs
+  * parallelisation mode introduced for STICS inputs text files generation
+  * parallelisation mode introduced for reading STICS output files
+  * new function for extracting a new xml workspace from a workspace, with possible usm selection (rewriting usms.xml, sols.xml)
+  * new function for calculating an approximate value of vapor pressure
+  * manage branches use in download_data function
+  * Added verbosity use in functions managing Stics variables and replaced warning by message in some cases
+  
+* DOCUMENTATION
+  * functions help: added missing examples for exported functions
+  * vignettes update: for STICS files upgrading
+  
+* FIXES
+  * Download function for examples csv files 
+  * Function for reading csv or xls examples files
+  * managing text version to version number using 'semver'
+  * Remove `overwrite` argument from set_xml_file_version
+  * rename STICS 'humirac' parameter to code_humirac following fortran code
+  * find general parameters files, .mod files location (either in workspace or in JavaStics 'config' directory)
+  * manage duplicate values or files in gen_climate function
+  * get_xml_files_param_df: for the long format table the "value" column is converted to character for binding data.frame rows,
+  data selection with parameters names, management of empty parameters values when pivot_wider
+  * getting plants names with or without using the usms.xml file, for mixed usms directories (soles crops and intercrops)
+  * set_param_value: converting parameters values to a list if it is not a list when dimensions are compatible
+  * writing errors for weather data files
+  * functions arguments renaming to have more consistency among functions
+  * compute_date_from_day returns NA instead of 999
+  * removed old deprecated arguments management (and 'lifecycle' dependency)
+  * sub-directories detection for reading observation and simulation outputs files, and duplicates
+  * download_data: error management
+  * fixed default values for mandatory parameters in _tec.xml templates files (V10 and V11)
+  * Added checks for calculating weather data years number and added new tests
+
+* DATA
+  * Input STICS files sets: simplification according to versions compatibility
+  * Update examples files for STICS version 11.0.0
+  * adaptation of functions used for data manipulation for new data set of STICS 11.0.0
+
+* REFACTORING
+  * Removed useless code, superfluous arguments and commented code
+  * Checking version function
+  * Functions simplification for upgrading files from STICS version 9 to 10
+  * code style fixes
+  
+* TESTS
+  * Checks and integration tests restructured
+  * Use of an automatic action for checking code style and updates
+  * Updates about 'testhat' function used 
+  * Added in workflows a dependabot for checking packages updates (producing pull requests)
+  * Removed from tests useless version number
+  
+
 # SticsRFiles 1.6.0 _2025-06-03_
 * FUNCTIONS
   * convert_xml2txt allows to convert sols.xml file to text files
