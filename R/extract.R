@@ -21,3 +21,22 @@
   attributes(l)[attr_names] <- attributes(x)[attr_names]
   return(l)
 }
+
+#' `[` method for `cropr_observation`
+#'
+#' This method ensure keeping the `cropr_observation` attribute when subsetting
+#' a `cropr_observation` list.
+#'
+#' @param x A `cropr_observation` list
+#' @param ... An index
+#'
+#' @return A subset of a `cropr_observation`, keeping its attribute
+#' @export
+#'
+#' @examples
+#' path <- file.path(get_examples_path(file_type = "obs"), "mixed")
+#' obs <- SticsRFiles::get_obs(path)
+#' # obs returns a `cropr_observation` list
+#' obs[1]
+#'
+`[.cropr_observation` <- `[.cropr_simulation`

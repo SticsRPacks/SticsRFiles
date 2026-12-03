@@ -39,8 +39,9 @@
 #' If `usms_file` is not specified, the plants are named "plant_1"
 #' by default (+ "plant_2" for intercrops).
 #'
-#' @return A list, where each element is a `data.frame` of observations
-#' for the given usm. The list is named after the USM name.
+#' @return A list of class `cropr_observation`, where each element is a
+#' `data.frame` of observations for the given usm. The list is named after
+#' the USM name.
 #'
 #' Intercrops are returned in a single `data.frame`, and are identified
 #' using either the "Plant" or "Dominance" columns.
@@ -77,7 +78,7 @@ get_obs <- function(
   parallel = FALSE,
   cores = NA
 ) {
-  get_file(
+  res <- get_file(
     workspace,
     usm,
     var,
@@ -89,4 +90,11 @@ get_obs <- function(
     parallel = parallel,
     cores = cores
   )
+
+  # Testing if results list is not empty
+  # otherwise, setting "cropr_observation" class attribute will fail
+  if (length(res) > 0) {
+    attr(res, "class") <- "cropr_observation"
+  }
+  res
 }
