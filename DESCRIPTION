@@ -76,7 +76,7 @@ Suggests:
 VignetteBuilder: 
     knitr
 ByteCompile: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
@@ -89,7 +89,6 @@ Collate:
     'attributes_list2matrix.R'
     'check_choice_param.R'
     'check_java_path.R'
-    'check_java_workspace.R'
     'check_output_files.R'
     'check_param_names.R'
     'check_upgrade_versions.R'
@@ -136,7 +135,6 @@ Collate:
     'get_file_int.R'
     'get_files_list.R'
     'get_formalisms_xml.R'
-    'get_java_workspace.R'
     'get_lai_forcing.R'
     'get_name_value_file_value.R'
     'get_obs.R'
@@ -175,12 +173,8 @@ Collate:
     'get_xml_doc_example.R'
     'get_xml_files_param_df.R'
     'get_xml_stics_version.R'
-    'init_javastics_pref.R'
-    'is_os_name.R'
     'is_stics_doc.R'
     'is_stics_xml.R'
-    'javastics_cmd_util.R'
-    'javastics_path.R'
     'manage_stics_versions.R'
     'merge_nodesets.R'
     'read_params_table.R'
@@ -190,8 +184,6 @@ Collate:
     'replace_txt_param_value.R'
     'rewrite_xml_files.R'
     'set_codeoptim.R'
-    'set_file_executable.R'
-    'set_java_workspace.R'
     'set_param_txt.R'
     'set_param_value.R'
     'set_param_xml.R'
