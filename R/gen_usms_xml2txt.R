@@ -261,7 +261,7 @@ gen_usms_xml2txt <- function(
     if (verbose) {
       cli::cli_alert_warning(paste0(
         "Output definition files do not exist: ",
-        sprintf("%s,", out_files_path[missing_idx])
+        sprintf("%s,", out_files_def[missing_idx])
       ))
     }
   }
