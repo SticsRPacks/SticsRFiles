@@ -204,10 +204,9 @@ get_files_list <- function(
         "in the usms.xml file: \n",
         "removing useless ones."
       )
+      # removing useless nodes
+      lapply(nodeset[2:length(nodeset)], XML::removeNodes)
     }
-
-    # removing useless nodes
-    lapply(nodeset[2:length(nodeset)], XML::removeNodes)
 
     # Getting all nodes of the usm
     nodeset <- XML::getNodeSet(
