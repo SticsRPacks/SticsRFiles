@@ -192,6 +192,29 @@ get_files_list <- function(
       path = paste0(
         "//usm[@nom='",
         usm_name,
+        "']"
+      )
+    )
+
+    # In case of multiple usms with the same name!
+    if (length(nodeset) > 1) {
+      warning(
+        "Multiple declarations for usm ",
+        usm_name,
+        "in the usms.xml file: \n",
+        "removing useless ones."
+      )
+    }
+
+    # removing useless nodes
+    lapply(nodeset[2:length(nodeset)], XML::removeNodes)
+
+    # Getting all nodes of the usm
+    nodeset <- XML::getNodeSet(
+      doc = xml_doc@content,
+      path = paste0(
+        "//usm[@nom='",
+        usm_name,
         "']//*[starts-with(name(), 'f')]"
       )
     )
