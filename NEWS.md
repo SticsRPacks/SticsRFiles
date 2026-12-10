@@ -1,6 +1,8 @@
 # SticsRFiles 1.7.3
 
 * FUNCTIONS
+  * get_obs: returned list now has the `cropr_observation` class (with a `[`
+  method keeping it when subsetting), as get_sim with `cropr_simulation`
   * refactoring and new function to get observations data standard deviation or
   generate a file as for observation files (same format).
   * deprecation of usms_list argument replaced with usm for get_obs function

@@ -46,8 +46,9 @@ in the workspace but in the JavaSTICS distribution (see Details).}
 \item{cores}{Number of cores to use for parallel computation.}
 }
 \value{
-A list, where each element is a \code{data.frame} of observations
-for the given usm. The list is named after the USM name.
+A list of class \code{cropr_observation}, where each element is a
+\code{data.frame} of observations for the given usm. The list is named after
+the USM name.
 
 Intercrops are returned in a single \code{data.frame}, and are identified
 using either the "Plant" or "Dominance" columns.
