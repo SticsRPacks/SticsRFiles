@@ -637,8 +637,7 @@ set_file_txt <- function(
 
       # getting sublist from ref, change values and
       # transform to text and replace using lines index !
-      idx_lines <- grep(param, params)
-
+      idx_lines <- grep(paste0("\\b", param, "\\b"), params)
       # Getting par names on one line
       line_param <- unlist(strsplit(params[idx_lines[1]], split = " "))
 
